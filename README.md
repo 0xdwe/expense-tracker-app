@@ -1,5 +1,12 @@
 # Lab 03 Expense Tracker app - lab
 
+## Setup Material Theme Builder
+```
+cd material-theme
+python -m http.server
+```
+Then open the URL `http://localhost:8000/` in your browser, and click on the "Material Theme Builder" link to access the Material Theme Builder.
+
 ## WARNING
 
 1. Please **do not** merge the **lab code into the master branch** again. After submitting, navigate to the course public folder (courses > software-studio > 2026-spring > lab-flutter-basics-dart-expense-tracker-app), and click on 'Merge Requests' on the left. Search for your student ID and check your merge request. Confirm that 'Request to merge (your student ID: your branch) into (your student ID)' is displayed, where (**your branch**) should usually be **master**, and 'into (**your student ID**)' should show your own **student ID**.
