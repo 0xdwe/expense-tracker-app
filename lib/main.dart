@@ -12,6 +12,7 @@ var kDarkColorScheme = ColorScheme.fromSeed(
 );
 
 void main() {
+  // GoogleFonts.config.allowRuntimeFetching = false;
   runApp(
     MaterialApp(
       darkTheme: ThemeData.dark().copyWith(
