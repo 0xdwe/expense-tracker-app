@@ -18,7 +18,7 @@ class _NewExpenseState extends State<NewExpense> {
 
   final _titleController = TextEditingController();
   final _amountController = TextEditingController();
-  DateTime? _selectedDate = DateTime.now();
+  DateTime _selectedDate = DateTime.now();
   Category _selectedCategory = Category.leisure;
 
   void _presentDatePicker() async {
@@ -30,49 +30,35 @@ class _NewExpenseState extends State<NewExpense> {
       firstDate: firstDate,
       lastDate: now,
     );
-    setState(() {
-      _selectedDate = pickedDate;
-    });
+    if(pickedDate != null){
+      setState(() {
+        _selectedDate = pickedDate;
+      });
+    }
+    
   }
 
   void _submitExpenseData() {
     final enteredAmount = double.tryParse(_amountController
         .text); // tryParse('Hello') => null, tryParse('1.12') => 1.12
+    if (enteredAmount == null || enteredAmount <= 0) {
+      // Show an error message or return early
+      return;
+    }
     if (_keyForm.currentState?.validate() ?? false) {
+      
       widget.onAddExpense(
         Expense(
           title: _titleController.text,
-          amount: enteredAmount!,
-          date: _selectedDate!,
+          amount: enteredAmount,
+          date: _selectedDate,
           category: _selectedCategory,
         ),
       );
+      _titleController.clear();
       _amountController.clear();
       Navigator.pop(context);
     }
-
-    //final amountIsInvalid = enteredAmount == null || enteredAmount <= 0;
-    // if (_titleController.text.trim().isEmpty ||
-    //     amountIsInvalid ||
-    //     _selectedDate == null) {
-    //   // showDialog(
-    //   //   context: context,
-    //   //   builder: (ctx) => AlertDialog(
-    //   //     title: const Text('Invalid input'),
-    //   //     content: const Text(
-    //   //         'Please make sure a valid title, amount, date and category was entered.'),
-    //   //     actions: [
-    //   //       TextButton(
-    //   //         onPressed: () {
-    //   //           Navigator.pop(ctx);
-    //   //         },
-    //   //         child: const Text('Okay'),
-    //   //       ),
-    //   //     ],
-    //   //   ),
-    //   // );
-    //   return;
-    // }
   }
 
   @override
@@ -86,7 +72,6 @@ class _NewExpenseState extends State<NewExpense> {
   Widget build(BuildContext context) {
     final enteredAmount = double.tryParse(_amountController
         .text); // tryParse('Hello') => null, tryParse('1.12') => 1.12
-    final amountIsInvalid = enteredAmount == null || enteredAmount <= 0;
     return Padding(
         padding: const EdgeInsets.fromLTRB(16, 48, 16, 16),
         child: Form(
@@ -118,7 +103,8 @@ class _NewExpenseState extends State<NewExpense> {
                           label: Text('Amount'),
                         ),
                         validator: (value) {
-                          if (amountIsInvalid) {
+                          final enteredAmount = double.tryParse(value ?? '');
+                          if (enteredAmount == null || enteredAmount <= 0) {
                             return 'Please enter a valid amount';
                           }
                           return null;
