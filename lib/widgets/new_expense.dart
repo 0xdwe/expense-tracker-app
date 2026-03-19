@@ -14,9 +14,11 @@ class NewExpense extends StatefulWidget {
 }
 
 class _NewExpenseState extends State<NewExpense> {
+  final _keyForm = GlobalKey<FormState>();
+
   final _titleController = TextEditingController();
   final _amountController = TextEditingController();
-  DateTime? _selectedDate;
+  DateTime? _selectedDate = DateTime.now();
   Category _selectedCategory = Category.leisure;
 
   void _presentDatePicker() async {
@@ -36,38 +38,41 @@ class _NewExpenseState extends State<NewExpense> {
   void _submitExpenseData() {
     final enteredAmount = double.tryParse(_amountController
         .text); // tryParse('Hello') => null, tryParse('1.12') => 1.12
-    final amountIsInvalid = enteredAmount == null || enteredAmount <= 0;
-    if (_titleController.text.trim().isEmpty ||
-        amountIsInvalid ||
-        _selectedDate == null) {
-      showDialog(
-        context: context,
-        builder: (ctx) => AlertDialog(
-          title: const Text('Invalid input'),
-          content: const Text(
-              'Please make sure a valid title, amount, date and category was entered.'),
-          actions: [
-            TextButton(
-              onPressed: () {
-                Navigator.pop(ctx);
-              },
-              child: const Text('Okay'),
-            ),
-          ],
+    if (_keyForm.currentState?.validate() ?? false) {
+      widget.onAddExpense(
+        Expense(
+          title: _titleController.text,
+          amount: enteredAmount!,
+          date: _selectedDate!,
+          category: _selectedCategory,
         ),
       );
-      return;
+      _amountController.clear();
+      Navigator.pop(context);
     }
 
-    widget.onAddExpense(
-      Expense(
-        title: _titleController.text,
-        amount: enteredAmount,
-        date: _selectedDate!,
-        category: _selectedCategory,
-      ),
-    );
-    Navigator.pop(context);
+    //final amountIsInvalid = enteredAmount == null || enteredAmount <= 0;
+    // if (_titleController.text.trim().isEmpty ||
+    //     amountIsInvalid ||
+    //     _selectedDate == null) {
+    //   // showDialog(
+    //   //   context: context,
+    //   //   builder: (ctx) => AlertDialog(
+    //   //     title: const Text('Invalid input'),
+    //   //     content: const Text(
+    //   //         'Please make sure a valid title, amount, date and category was entered.'),
+    //   //     actions: [
+    //   //       TextButton(
+    //   //         onPressed: () {
+    //   //           Navigator.pop(ctx);
+    //   //         },
+    //   //         child: const Text('Okay'),
+    //   //       ),
+    //   //     ],
+    //   //   ),
+    //   // );
+    //   return;
+    // }
   }
 
   @override
@@ -79,90 +84,190 @@ class _NewExpenseState extends State<NewExpense> {
 
   @override
   Widget build(BuildContext context) {
+    final enteredAmount = double.tryParse(_amountController
+        .text); // tryParse('Hello') => null, tryParse('1.12') => 1.12
+    final amountIsInvalid = enteredAmount == null || enteredAmount <= 0;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 48, 16, 16),
-      child: Column(
-        children: [
-          TextField(
-            controller: _titleController,
-            maxLength: 50,
-            decoration: const InputDecoration(
-              label: Text('Title'),
-            ),
-          ),
-          Row(
-            children: [
-              Expanded(
-                child: TextField(
-                  controller: _amountController,
-                  keyboardType: TextInputType.number,
+        padding: const EdgeInsets.fromLTRB(16, 48, 16, 16),
+        child: Form(
+            key: _keyForm,
+            autovalidateMode: AutovalidateMode.always,
+            child: Column(
+              children: [
+                TextFormField(
+                  controller: _titleController,
+                  maxLength: 50,
                   decoration: const InputDecoration(
-                    prefixText: '\$ ',
-                    label: Text('Amount'),
+                    label: Text('Title'),
                   ),
+                  validator: (value) {
+                    if (value?.isEmpty ?? true) {
+                      return 'You have to insert Description of you Expense';
+                    }
+                    return null;
+                  },
                 ),
-              ),
-              const SizedBox(width: 16),
-              Expanded(
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.end,
-                  crossAxisAlignment: CrossAxisAlignment.center,
+                Row(
                   children: [
-                    Text(
-                      _selectedDate == null
-                          ? 'No date selected'
-                          : formatter.format(_selectedDate!),
+                    Expanded(
+                      child: TextFormField(
+                        controller: _amountController,
+                        keyboardType: TextInputType.number,
+                        decoration: const InputDecoration(
+                          prefixText: '\$ ',
+                          label: Text('Amount'),
+                        ),
+                        validator: (value) {
+                          if (amountIsInvalid) {
+                            return 'Please enter a valid amount';
+                          }
+                          return null;
+                        },
+                      ),
                     ),
-                    IconButton(
-                      onPressed: _presentDatePicker,
-                      icon: const Icon(
-                        Icons.calendar_month,
+                    const SizedBox(width: 16),
+                    Expanded(
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.end,
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        children: [
+                          Text(
+                            _selectedDate == null
+                                ? 'No date selected'
+                                : formatter.format(_selectedDate!),
+                          ),
+                          IconButton(
+                            onPressed: _presentDatePicker,
+                            icon: const Icon(
+                              Icons.calendar_month,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   ],
                 ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 16),
-          Row(
-            children: [
-              DropdownButton(
-                value: _selectedCategory,
-                items: Category.values
-                    .map(
-                      (category) => DropdownMenuItem(
-                        value: category,
-                        child: Text(
-                          category.name.toUpperCase(),
-                        ),
-                      ),
-                    )
-                    .toList(),
-                onChanged: (value) {
-                  if (value == null) {
-                    return;
-                  }
-                  setState(() {
-                    _selectedCategory = value;
-                  });
-                },
-              ),
-              const Spacer(),
-              TextButton(
-                onPressed: () {
-                  Navigator.pop(context);
-                },
-                child: const Text('Cancel'),
-              ),
-              ElevatedButton(
-                onPressed: _submitExpenseData,
-                child: const Text('Save Expense'),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
+                const SizedBox(height: 16),
+                Row(
+                  children: [
+                    DropdownButton(
+                      value: _selectedCategory,
+                      items: Category.values
+                          .map(
+                            (category) => DropdownMenuItem(
+                              value: category,
+                              child: Text(
+                                category.name.toUpperCase(),
+                              ),
+                            ),
+                          )
+                          .toList(),
+                      onChanged: (value) {
+                        if (value == null) {
+                          return;
+                        }
+                        setState(() {
+                          _selectedCategory = value;
+                        });
+                      },
+                    ),
+                    const Spacer(),
+                    TextButton(
+                      onPressed: () {
+                        Navigator.pop(context);
+                      },
+                      child: const Text('Cancel'),
+                    ),
+                    ElevatedButton(
+                      onPressed: _submitExpenseData,
+                      child: const Text('Save Expense'),
+                    ),
+                  ],
+                ),
+              ],
+            ))
+        // Column(
+        //   children: [
+        //     TextField(
+        //       controller: _titleController,
+        //       maxLength: 50,
+        //       decoration: const InputDecoration(
+        //         label: Text('Title'),
+        //       ),
+        //     ),
+        //     Row(
+        //       children: [
+        //         Expanded(
+        //           child: TextField(
+        //             controller: _amountController,
+        //             keyboardType: TextInputType.number,
+        //             decoration: const InputDecoration(
+        //               prefixText: '\$ ',
+        //               label: Text('Amount'),
+        //             ),
+        //           ),
+        //         ),
+        //         const SizedBox(width: 16),
+        //         Expanded(
+        //           child: Row(
+        //             mainAxisAlignment: MainAxisAlignment.end,
+        //             crossAxisAlignment: CrossAxisAlignment.center,
+        //             children: [
+        //               Text(
+        //                 _selectedDate == null
+        //                     ? 'No date selected'
+        //                     : formatter.format(_selectedDate!),
+        //               ),
+        //               IconButton(
+        //                 onPressed: _presentDatePicker,
+        //                 icon: const Icon(
+        //                   Icons.calendar_month,
+        //                 ),
+        //               ),
+        //             ],
+        //           ),
+        //         ),
+        //       ],
+        //     ),
+        //     const SizedBox(height: 16),
+        //     Row(
+        //       children: [
+        //         DropdownButton(
+        //           value: _selectedCategory,
+        //           items: Category.values
+        //               .map(
+        //                 (category) => DropdownMenuItem(
+        //                   value: category,
+        //                   child: Text(
+        //                     category.name.toUpperCase(),
+        //                   ),
+        //                 ),
+        //               )
+        //               .toList(),
+        //           onChanged: (value) {
+        //             if (value == null) {
+        //               return;
+        //             }
+        //             setState(() {
+        //               _selectedCategory = value;
+        //             });
+        //           },
+        //         ),
+        //         const Spacer(),
+        //         TextButton(
+        //           onPressed: () {
+        //             Navigator.pop(context);
+        //           },
+        //           child: const Text('Cancel'),
+        //         ),
+        //         ElevatedButton(
+        //           onPressed: _submitExpenseData,
+        //           child: const Text('Save Expense'),
+        //         ),
+        //       ],
+        //     ),
+        //   ],
+        // ),
+        );
   }
 }

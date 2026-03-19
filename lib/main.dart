@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-
+import 'theme.dart';
 import 'package:test_dart/widgets/expenses.dart';
 
 var kColorScheme = ColorScheme.fromSeed(
@@ -15,10 +15,10 @@ void main() {
   // GoogleFonts.config.allowRuntimeFetching = false;
   runApp(
     MaterialApp(
-      darkTheme: ThemeData.dark().copyWith(
-        colorScheme: kDarkColorScheme,
+      darkTheme: ThemeData.light().copyWith(
+        colorScheme: MaterialTheme.lightScheme(),
         cardTheme: const CardThemeData().copyWith(
-          color: kDarkColorScheme.secondaryContainer,
+          color: MaterialTheme.lightScheme().secondaryContainer,
           margin: const EdgeInsets.symmetric(
             horizontal: 16,
             vertical: 8,
@@ -26,19 +26,19 @@ void main() {
         ),
         elevatedButtonTheme: ElevatedButtonThemeData(
           style: ElevatedButton.styleFrom(
-            backgroundColor: kDarkColorScheme.primaryContainer,
-            foregroundColor: kDarkColorScheme.onPrimaryContainer,
+            backgroundColor: MaterialTheme.lightScheme().onPrimaryContainer,
+            foregroundColor: MaterialTheme.lightScheme().primaryContainer,
           ),
         ),
       ),
       theme: ThemeData().copyWith(
-        colorScheme: kColorScheme,
+        colorScheme: MaterialTheme.lightScheme(),
         appBarTheme: const AppBarTheme().copyWith(
-          backgroundColor: kColorScheme.onPrimaryContainer,
-          foregroundColor: kColorScheme.primaryContainer,
+          backgroundColor: MaterialTheme.lightScheme().onPrimaryContainer,
+          foregroundColor: MaterialTheme.lightScheme().primaryContainer,
         ),
         cardTheme: const CardThemeData().copyWith(
-          color: kColorScheme.secondaryContainer,
+          color: MaterialTheme.lightScheme().secondaryContainer,
           margin: const EdgeInsets.symmetric(
             horizontal: 16,
             vertical: 8,
@@ -46,18 +46,18 @@ void main() {
         ),
         elevatedButtonTheme: ElevatedButtonThemeData(
           style: ElevatedButton.styleFrom(
-            backgroundColor: kColorScheme.primaryContainer,
+            backgroundColor: MaterialTheme.lightScheme().primaryContainer,
           ),
         ),
         textTheme: ThemeData().textTheme.copyWith(
               titleLarge: TextStyle(
                 fontWeight: FontWeight.bold,
-                color: kColorScheme.onSecondaryContainer,
+                color: MaterialTheme.darkScheme().secondaryContainer,
                 fontSize: 16,
               ),
             ),
       ),
-      // themeMode: ThemeMode.system, // default
+      themeMode: ThemeMode.system, // default
       home: const Expenses(),
     ),
   );

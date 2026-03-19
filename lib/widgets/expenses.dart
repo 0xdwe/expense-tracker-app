@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 import 'package:test_dart/widgets/expenses_list/expenses_list.dart';
 import 'package:test_dart/models/expense.dart';
+import 'package:test_dart/widgets/expenses_list/visual_graph.dart';
 
 class Expenses extends StatefulWidget {
   const Expenses({super.key});
@@ -14,23 +15,17 @@ class Expenses extends StatefulWidget {
 }
 
 class _ExpensesState extends State<Expenses> {
-  final List<Expense> _registeredExpenses = [
-    Expense(
-      title: 'Flutter Course',
-      amount: 19.99,
-      date: DateTime.now(),
-      category: Category.work,
-    ),
-    Expense(
-      title: 'Cinema',
-      amount: 15.69,
-      date: DateTime.now(),
-      category: Category.leisure,
-    ),
-  ];
+  final List<Expense> registeredExpenses = [];
+  final Map<Category, double> categoryTotal = {
+    Category.food: 0.0,
+    Category.leisure: 0.0,
+    Category.travel: 0.0,
+    Category.work: 0.0,
+  };
 
   void _openAddExpenseOverlay() {
     showModalBottomSheet(
+      //after click the (+) it shows a page for us to add expense
       isScrollControlled: true,
       context: context,
       builder: (ctx) => NewExpense(onAddExpense: _addExpense),
@@ -39,14 +34,16 @@ class _ExpensesState extends State<Expenses> {
 
   void _addExpense(Expense expense) {
     setState(() {
-      _registeredExpenses.add(expense);
+      registeredExpenses.add(expense);
+      categoryTotal[expense.category] =
+          categoryTotal[expense.category]! + expense.amount;
     });
   }
 
   void _removeExpense(Expense expense) {
-    final expenseIndex = _registeredExpenses.indexOf(expense);
+    final expenseIndex = registeredExpenses.indexOf(expense);
     setState(() {
-      _registeredExpenses.remove(expense);
+      registeredExpenses.remove(expense);
     });
     ScaffoldMessenger.of(context).clearSnackBars();
     ScaffoldMessenger.of(context).showSnackBar(
@@ -57,7 +54,7 @@ class _ExpensesState extends State<Expenses> {
           label: 'Undo',
           onPressed: () {
             setState(() {
-              _registeredExpenses.insert(expenseIndex, expense);
+              registeredExpenses.insert(expenseIndex, expense);
             });
           },
         ),
@@ -71,9 +68,9 @@ class _ExpensesState extends State<Expenses> {
       child: Text('No expenses found. Start adding some!'),
     );
 
-    if (_registeredExpenses.isNotEmpty) {
+    if (registeredExpenses.isNotEmpty) {
       mainContent = ExpensesList(
-        expenses: _registeredExpenses,
+        expenses: registeredExpenses,
         onRemoveExpense: _removeExpense,
       );
     }
@@ -90,7 +87,10 @@ class _ExpensesState extends State<Expenses> {
       ),
       body: Column(
         children: [
-          const Text('The chart'),
+          GroupChart(
+            registeredExpenses: registeredExpenses,
+            categoryTotal: categoryTotal,
+          ),
           Expanded(
             child: mainContent,
           ),
